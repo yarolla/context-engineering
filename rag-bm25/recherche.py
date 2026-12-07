@@ -106,17 +106,23 @@ class Index:
     def nb_pages_avec(self, mot):
         return sum(1 for liste in self.mots_par_page.values() if mot in liste)
 
-    def score_bm25(self, page_id, question, k1, b):
+    def points_par_mot(self, page_id, question, k1, b):
+        """Points que chaque mot de la question rapporte à la page : idf × poids."""
         liste = self.mots_par_page[page_id]
-        score = 0.0
+        points = {}
         for mot in question:
             tf = liste.count(mot)
             if tf == 0:
-                continue
-            score += idf(self.N, self.nb_pages_avec(mot)) * poids(
-                tf, len(liste), self.longueur_moyenne, k1, b
-            )
-        return score
+                points[mot] = 0.0
+            else:
+                points[mot] = idf(self.N, self.nb_pages_avec(mot)) * poids(
+                    tf, len(liste), self.longueur_moyenne, k1, b
+                )
+        return points
+
+    def score_bm25(self, page_id, question, k1, b):
+        """Score de la page : la somme des points de chaque mot de la question."""
+        return sum(self.points_par_mot(page_id, question, k1, b).values())
 
     def classement_bm25(self, texte_question, k1=1.2, b=0.75):
         question = list(dict.fromkeys(mots(texte_question, self.racines)))
@@ -149,12 +155,15 @@ def commande_bm25(args):
     index = Index(charger("runbooks.json"), racines=args.racines)
     print(f"Mots retenus : {list(dict.fromkeys(mots(args.texte, args.racines)))}")
     print(f"k1 = {args.k1}, b = {args.b}, longueur moyenne = {index.longueur_moyenne:.0f} mots")
+    question = list(dict.fromkeys(mots(args.texte, args.racines)))
     classement = index.classement_bm25(args.texte, args.k1, args.b)
     if not classement:
         print("Aucune page.")
     for rang, (page_id, score) in enumerate(classement, start=1):
+        points = index.points_par_mot(page_id, question, args.k1, args.b)
+        detail = " + ".join(f"{mot} {valeur:.2f}" for mot, valeur in points.items())
         longueur = len(index.mots_par_page[page_id])
-        print(f"  {rang}. {page_id:<24} {score:6.2f}   ({longueur} mots)")
+        print(f"  {rang}. {page_id:<24} {score:5.2f} = {detail}   ({longueur} mots)")
 
 
 def commande_hybride(args):
