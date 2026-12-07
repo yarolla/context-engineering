@@ -1,0 +1,10 @@
+{
+  "question": "comment redémarrer payment-api",
+  "classement": [
+    "runbook-checkout-api",
+    "runbook-payment-api",
+    "postmortem-2025-03-12",
+    "guide-deploiement",
+    "supervision"
+  ]
+}

@@ -1,0 +1,42 @@
+[
+  {
+    "id": "runbook-payment-api",
+    "titre": "Runbook payment-api",
+    "texte": "Quand payment-api ne répond plus, redémarrer le service avec kubectl rollout restart deployment/payment-api. Vérifier ensuite que payment-api traite de nouveau les paiements en attente."
+  },
+  {
+    "id": "runbook-checkout-api",
+    "titre": "Runbook checkout-api",
+    "texte": "Le redémarrage de checkout-api se fait en deux temps. D'abord vider la file des paniers, puis redémarrer le service avec kubectl rollout restart deployment/checkout-api. Si le panier reste bloqué, prévoir aussi le redémarrage du cache Redis du service checkout-api."
+  },
+  {
+    "id": "charte-astreinte",
+    "titre": "Charte d'astreinte",
+    "texte": "Cette charte décrit l'organisation de l'astreinte pour chaque service de la plateforme. L'astreinte couvre les soirs, les week-ends et les jours fériés. Chaque service a un référent et un suppléant. Pour payment-api, le référent est l'équipe Paiement ; pour payment-api en dehors des heures ouvrées, le suppléant est l'équipe Plateforme. Une alerte sur payment-api réveille d'abord le référent de payment-api, puis le suppléant après quinze minutes sans accusé de réception. Les incidents de payment-api sont prioritaires, car payment-api porte le chiffre d'affaires. Un incident de payment-api se déclare dans le canal incidents, avec le nom du service, l'heure de début et l'impact observé. La personne d'astreinte n'est pas tenue de corriger le service elle-même : elle stabilise, informe, puis passe la main à l'équipe du service le lendemain. Pour payment-api comme pour tout autre service, le compte rendu d'incident est rédigé sous cinq jours ouvrés. Les heures d'astreinte sont récupérées ou rémunérées selon l'accord d'entreprise. Un service sans référent ne peut pas passer en production."
+  },
+  {
+    "id": "postmortem-2025-03-12",
+    "titre": "Post-mortem du 12 mars 2025",
+    "texte": "Le service payment-api a été indisponible quarante minutes. Cause : payment-api a épuisé son pool de connexions à la base. La personne d'astreinte a redémarré les pods à 14h20 ; le service est revenu à 14h35. Action : une alerte sur le pool de connexions de payment-api."
+  },
+  {
+    "id": "guide-deploiement",
+    "titre": "Guide de déploiement",
+    "texte": "Chaque service se déploie par la chaîne d'intégration continue. En cas d'échec, revenir à la version précédente avec kubectl rollout undo. Inutile de redémarrer le service après ce retour arrière : les nouveaux pods démarrent d'eux-mêmes."
+  },
+  {
+    "id": "supervision",
+    "titre": "Supervision",
+    "texte": "Chaque service expose sa latence et son taux d'erreurs sur le tableau de bord. Les seuils d'alerte de checkout-api et de payment-api sont fixés à 500 ms. Un service en alerte depuis plus de dix minutes déclenche l'astreinte."
+  },
+  {
+    "id": "faq-remboursements",
+    "titre": "FAQ remboursements",
+    "texte": "Un client remboursé voit l'opération sous cinq jours ouvrés. Le service client suit un remboursement depuis le back-office du paiement. Les remboursements partiels se font depuis la fiche commande."
+  },
+  {
+    "id": "onboarding",
+    "titre": "Bienvenue dans l'équipe Plateforme",
+    "texte": "La première semaine : obtenir les accès, lire la charte d'astreinte, installer kubectl et assister au point du lundi. Chaque service de la plateforme a un référent, qui parraine les nouveaux arrivants."
+  }
+]
